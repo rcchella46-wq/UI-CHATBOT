@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Music Player – White & Red Theme</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#ffffff;
+    color:#222;
+    height:100vh;
+    display:flex;
+}
+
+.container{
+    display:flex;
+    width:100%;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:35%;
+    background:#ffffff;
+    padding:20px;
+    overflow-y:auto;
+    border-right:2px solid #e53935;
+}
+
+.sidebar h2{
+    margin-bottom:15px;
+    color:#e53935;
+}
+
+.song{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px;
+    border-radius:8px;
+    cursor:pointer;
+    color:#333;
+}
+
+.song img{
+    width:45px;
+    height:45px;
+    border-radius:6px;
+}
+
+.song:hover{
+    background:#ffeaea;
+}
+
+.song.active{
+    background:#e53935;
+    color:#fff;
+}
+
+/* PLAYER */
+.player-area{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.player{
+    width:360px;
+    background:#ffffff;
+    padding:20px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(229,57,53,.25);
+}
+
+/* ALBUM */
+.album{
+    width:100%;
+    height:260px;
+    border-radius:12px;
+    background-size:cover;
+    background-position:center;
+    margin-bottom:15px;
+}
+
+/* TEXT */
+.artist{
+    font-size:.9rem;
+    color:#e53935;
+    margin:8px 0 15px;
+}
+
+/* PROGRESS */
+.progress-container{
+    margin-bottom:15px;
+}
+
+.time{
+    display:flex;
+    justify-content:space-between;
+    font-size:.75rem;
+    color:#444;
+}
+
+.progress-bar{
+    height:4px;
+    background:#ffd6d6;
+    border-radius:5px;
+    position:relative;
+    margin-top:5px;
+}
+
+.progress{
+    width:0%;
+    height:100%;
+    background:#e53935;
+}
+
+.cursor{
+    width:12px;
+    height:12px;
+    background:#e53935;
+    border-radius:50%;
+    position:absolute;
+    top:50%;
+    left:0%;
+    transform:translate(-50%,-50%);
+}
+
+/* CONTROLS */
+.controls{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.controls span{
+    cursor:pointer;
+    color:#e53935;
+    font-size:1.2rem;
+}
+
+.play{
+    width:48px;
+    height:48px;
+    background:#e53935;
+    color:#fff;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.3rem;
+}
+
+.loop.active{
+    color:#000;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+<h2>Playlist</h2>
+
+<label class="song active" data-index="0"><img src="https://picsum.photos/seed/2/100">Levitating</label>
+<label class="song" data-index="1"><img src="https://picsum.photos/seed/3/100">Bad Guy</label>
+<label class="song" data-index="2"><img src="https://picsum.photos/seed/5/100">Shape of You</label>
+<label class="song" data-index="3"><img src="https://picsum.photos/seed/6/100">7 Rings</label>
+<label class="song" data-index="4"><img src="https://picsum.photos/seed/8/100">Kiss Me More</label>
+<label class="song" data-index="5"><img src="https://picsum.photos/seed/9/100">Drivers License</label>
+<label class="song" data-index="6"><img src="https://picsum.photos/seed/10/100">Stay</label>
+<label class="song" data-index="7"><img src="https://picsum.photos/seed/11/100">As It Was</label>
+<label class="song" data-index="8"><img src="https://picsum.photos/seed/12/100">Peaches</label>
+<label class="song" data-index="9"><img src="https://picsum.photos/seed/13/100">Heat Waves</label>
+<label class="song" data-index="10"><img src="https://picsum.photos/seed/15/100">Starboy</label>
+
+</div>
+
+<!-- PLAYER -->
+<div class="player-area">
+<div class="player">
+
+<div class="album" id="album"></div>
+
+<h3 id="songTitle">Levitating</h3>
+<div class="artist" id="songArtist">Dua Lipa</div>
+
+<div class="progress-container">
+<div class="time">
+<span id="currentTime">0:00</span>
+<span id="duration">0:00</span>
+</div>
+<div class="progress-bar">
+<div class="progress" id="progress"></div>
+<div class="cursor" id="cursor"></div>
+</div>
+</div>
+
+<div class="controls">
+<span class="loop" id="loop">🔁</span>
+<span id="prev">⏮</span>
+<div class="play" id="play">▶</div>
+<span id="next">⏭</span>
+<span>♡</span>
+</div>
+
+</div>
+</div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const songs = [
+{title:"Levitating", artist:"Dua Lipa", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3", img:"https://picsum.photos/seed/2/600"},
+{title:"Bad Guy", artist:"Billie Eilish", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3", img:"https://picsum.photos/seed/3/600"},
+{title:"Shape of You", artist:"Ed Sheeran", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3", img:"https://picsum.photos/seed/5/600"},
+{title:"7 Rings", artist:"Ariana Grande", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3", img:"https://picsum.photos/seed/6/600"},
+{title:"Kiss Me More", artist:"Doja Cat", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", img:"https://picsum.photos/seed/8/600"},
+{title:"Drivers License", artist:"Olivia Rodrigo", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3", img:"https://picsum.photos/seed/9/600"},
+{title:"Stay", artist:"The Kid LAROI", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3", img:"https://picsum.photos/seed/10/600"},
+{title:"As It Was", artist:"Harry Styles", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3", img:"https://picsum.photos/seed/11/600"},
+{title:"Peaches", artist:"Justin Bieber", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3", img:"https://picsum.photos/seed/12/600"},
+{title:"Heat Waves", artist:"Glass Animals", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-13.mp3", img:"https://picsum.photos/seed/13/600"},
+{title:"Starboy", artist:"The Weeknd", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3", img:"https://picsum.photos/seed/15/600"}
+];
+
+let currentIndex = 0;
+const audio = document.getElementById("audio");
+const album = document.getElementById("album");
+const songTitle = document.getElementById("songTitle");
+const songArtist = document.getElementById("songArtist");
+const playBtn = document.getElementById("play");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+const loopBtn = document.getElementById("loop");
+const progress = document.getElementById("progress");
+const cursor = document.getElementById("cursor");
+const currentTimeEl = document.getElementById("currentTime");
+const durationEl = document.getElementById("duration");
+const songLabels = document.querySelectorAll(".song");
+
+function loadSong(index){
+    const song = songs[index];
+    audio.src = song.src;
+    album.style.backgroundImage = `url(${song.img})`;
+    songTitle.textContent = song.title;
+    songArtist.textContent = song.artist;
+    songLabels.forEach(s => s.classList.remove("active"));
+    songLabels[index].classList.add("active");
+}
+
+function playSong(){ audio.play(); playBtn.textContent="⏸"; }
+function pauseSong(){ audio.pause(); playBtn.textContent="▶"; }
+
+playBtn.onclick=()=>audio.paused?playSong():pauseSong();
+prevBtn.onclick=()=>{currentIndex=(currentIndex-1+songs.length)%songs.length;loadSong(currentIndex);playSong();}
+nextBtn.onclick=()=>{currentIndex=(currentIndex+1)%songs.length;loadSong(currentIndex);playSong();}
+loopBtn.onclick=()=>{loopBtn.classList.toggle("active");audio.loop=!audio.loop;}
+
+songLabels.forEach(label=>{
+label.onclick=()=>{currentIndex=+label.dataset.index;loadSong(currentIndex);playSong();}
+});
+
+audio.ontimeupdate=()=>{
+const p=(audio.currentTime/audio.duration)*100 || 0;
+progress.style.width=p+"%";
+cursor.style.left=p+"%";
+currentTimeEl.textContent=Math.floor(audio.currentTime/60)+":"+String(Math.floor(audio.currentTime%60)).padStart(2,"0");
+durationEl.textContent=isNaN(audio.duration)?"0:00":Math.floor(audio.duration/60)+":"+String(Math.floor(audio.duration%60)).padStart(2,"0");
+};
+
+loadSong(currentIndex);
+</script>
+
+</body>
+</html>
